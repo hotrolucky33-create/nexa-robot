@@ -19,8 +19,8 @@ Blueprint [`render.yaml`](./render.yaml) tạo máy chủ Node.js tại Singapor
 1. Đẩy dự án lên GitHub.
 2. Trong [Render Dashboard](https://dashboard.render.com), chọn **New → Blueprint**, kết nối repository và xác nhận blueprint.
 3. Chờ dịch vụ triển khai xong. Render sẽ cấp một domain `*.onrender.com` và thêm `nexarobot.cloud` vào dịch vụ.
-4. Trong phần DNS của nhà cung cấp domain, chuyển domain gốc sang Render: xóa các bản ghi `A` và `AAAA` cũ đang trỏ tới GitHub Pages; thêm bản ghi `A` cho `@` trỏ tới `216.24.57.1`. Không xóa các bản ghi email `MX` hoặc các bản ghi `TXT` khác. Nếu DNS đã có cơ chế proxy/CNAME flattening, làm theo giá trị mà Render hiển thị trong **Custom Domains**.
-5. Xóa bản ghi `AAAA` của domain gốc, sau đó nhấn **Verify** trong Render. Render tự cấp chứng chỉ HTTPS khi DNS đã cập nhật.
+4. Nếu dùng Cloudflare, đặt **SSL/TLS encryption mode** thành **Full**. Xóa các bản ghi `A`/`AAAA` cũ cho `@` đang trỏ tới GitHub Pages, rồi tạo bản ghi `CNAME` `@` → domain `*.onrender.com` của dịch vụ với proxy **DNS only**. Tạo thêm bản ghi `CNAME` `www` trỏ cùng địa chỉ. Không xóa các bản ghi email `MX` hoặc các bản ghi `TXT` khác.
+5. Nhấn **Verify** trong Render. Sau khi Render xác nhận domain và cấp HTTPS, có thể bật lại proxy Cloudflare nếu muốn. Nếu dùng nhà cung cấp DNS khác, làm theo hướng dẫn tương ứng trong phần **Custom Domains** của Render.
 
 Gói Free có thể tạm ngừng dịch vụ khi không có hoạt động, nên lần truy cập đầu tiên sau thời gian nhàn rỗi có thể cần chờ máy chủ khởi động. Trạng thái phòng và tiến trình chơi được lưu trong bộ nhớ của máy chủ và sẽ được đặt lại khi dịch vụ khởi động lại.
 
