@@ -26,8 +26,10 @@ let pixelRatio = 1;
 let scale = 1;
 let elapsed = 0;
 let lastFrame = 0;
+let frameDelta = 0;
 let toastTimer;
 let moveDestination = null;
+const renderedPlayers = new Map();
 
 function resize() {
   pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -127,6 +129,15 @@ document.querySelector("#craft-purifier").addEventListener("click", () => postAc
 document.querySelector("#craft-net").addEventListener("click", () => postAction("craft", { item: "net" }));
 document.querySelector("#respawn-button").addEventListener("click", () => postAction("respawn"));
 
+for (const button of document.querySelectorAll(".panel-toggle")) {
+  button.addEventListener("click", () => {
+    const panel = document.querySelector(`#${button.dataset.panel}-panel`);
+    const open = panel.classList.toggle("is-open");
+    button.setAttribute("aria-expanded", String(open));
+    button.title = `${open ? "Ẩn" : "Hiện"} bảng ${button.dataset.panel === "character" ? "nhân vật" : "nhiệm vụ"}`;
+  });
+}
+
 window.addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLInputElement) return;
   const key = event.key.toLowerCase();
@@ -215,42 +226,49 @@ function roundRect(context, x, y, w, h, radius) {
 
 function drawOcean() {
   const ocean = ctx.createLinearGradient(0, 0, width * 0.8, height);
-  ocean.addColorStop(0, "#287c91");
-  ocean.addColorStop(.42, "#17677e");
-  ocean.addColorStop(1, "#0b3e5f");
+  ocean.addColorStop(0, "#318b9a");
+  ocean.addColorStop(.28, "#19788c");
+  ocean.addColorStop(.62, "#105d79");
+  ocean.addColorStop(1, "#082f50");
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, width, height);
 
-  const glow = ctx.createRadialGradient(width * .51, height * .47, 18, width * .51, height * .47, Math.max(width, height) * .75);
-  glow.addColorStop(0, "rgba(120, 213, 192, .25)");
-  glow.addColorStop(.38, "rgba(60, 157, 167, .11)");
-  glow.addColorStop(1, "rgba(4, 32, 58, .25)");
+  const glow = ctx.createRadialGradient(width * .43, height * .24, 12, width * .48, height * .43, Math.max(width, height) * .82);
+  glow.addColorStop(0, "rgba(174, 237, 211, .2)");
+  glow.addColorStop(.28, "rgba(77, 183, 180, .13)");
+  glow.addColorStop(.68, "rgba(23, 112, 145, .045)");
+  glow.addColorStop(1, "rgba(3, 26, 49, .36)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
-  for (let layer = 0; layer < 5; layer += 1) {
-    const spacing = 38 + layer * 17;
+  for (let layer = 0; layer < 6; layer += 1) {
+    const spacing = 32 + layer * 19;
     ctx.beginPath();
     for (let row = 0; row <= height / spacing + 1; row += 1) {
-      const y = row * spacing + ((elapsed * (7 + layer * 2)) % spacing);
+      const y = row * spacing + ((elapsed * (5 + layer * 1.7)) % spacing);
       ctx.moveTo(0, y);
       for (let x = 0; x <= width; x += 22) {
-        const wave = Math.sin(x * .012 + row * .9 + elapsed * (.38 + layer * .05)) * (2 + layer * .48);
+        const wave = Math.sin(x * .009 + row * .73 + elapsed * (.34 + layer * .045)) * (2.1 + layer * .46) +
+          Math.sin(x * .021 - row * .41 + elapsed * (.22 + layer * .025)) * 1.15;
         ctx.lineTo(x, y + wave);
       }
     }
-    ctx.strokeStyle = `rgba(179, 238, 225, ${.025 + layer * .009})`;
+    ctx.strokeStyle = `rgba(190, 242, 231, ${.026 + layer * .008})`;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
 
-  for (let index = 0; index < 19; index += 1) {
-    const x = ((index * 173 + Math.sin(elapsed * .17 + index) * 28) % (width + 90)) - 45;
-    const y = ((index * 127 + elapsed * (4 + index % 4)) % (height + 70)) - 35;
+  for (let index = 0; index < 54; index += 1) {
+    const drift = elapsed * (5 + index % 7);
+    const x = ((index * 131.7 + Math.sin(elapsed * .12 + index * 1.7) * 34 - drift) % (width + 100) + width + 100) % (width + 100) - 50;
+    const y = (index * 89.3 + Math.sin(elapsed * .19 + index * 2.4) * 19) % (height + 40);
+    const length = 9 + (index * 17 % 31);
     ctx.beginPath();
-    ctx.ellipse(x, y, 13 + index % 8, 2.2, -.15, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(191, 244, 232, ${.025 + (index % 4) * .009})`;
-    ctx.fill();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + length * .48, y - 2.2, x + length, y + Math.sin(elapsed + index) * 1.4);
+    ctx.strokeStyle = `rgba(211, 250, 239, ${.055 + (index % 5) * .018})`;
+    ctx.lineWidth = index % 4 === 0 ? 1.7 : 1;
+    ctx.stroke();
   }
 }
 
@@ -519,60 +537,128 @@ function drawLantern(x, y) {
 
 function drawPlayers() {
   if (!state) return;
+  const delta = frameDelta;
+  const smoothing = 1 - Math.exp(-delta * 17);
+  const visiblePlayers = new Set();
   for (const player of state.players) {
+    visiblePlayers.add(player.id);
     const isLocal = player.id === playerId;
-    const bob = Math.sin(elapsed * 3.2 + player.x * .01) * 1.5;
+    let visual = renderedPlayers.get(player.id);
+    if (!visual) {
+      visual = { x: player.x, y: player.y, facing: 0 };
+      renderedPlayers.set(player.id, visual);
+    }
+    const dx = player.x - visual.x;
+    const dy = player.y - visual.y;
+    if (Math.hypot(dx, dy) > 180) {
+      visual.x = player.x;
+      visual.y = player.y;
+    } else {
+      visual.x += dx * smoothing;
+      visual.y += dy * smoothing;
+    }
+    const distance = Math.hypot(dx, dy);
+    const moving = player.alive && distance > .8;
+    if (moving) {
+      const desiredFacing = Math.atan2(dy, dx) + Math.PI / 2;
+      let turn = ((desiredFacing - visual.facing + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      visual.facing += turn * (1 - Math.exp(-delta * 12));
+    }
+    const stride = moving ? Math.sin(elapsed * 14 + player.x * .03) : 0;
+    const bob = Math.sin(elapsed * (moving ? 14 : 2.4) + player.x * .01) * (moving ? 1.7 : 1);
     ctx.save();
-    ctx.translate(player.x, player.y + bob);
-    ctx.fillStyle = "rgba(40, 35, 24, .28)";
+    ctx.translate(visual.x, visual.y + bob);
+    ctx.fillStyle = "rgba(9, 24, 35, .34)";
     ctx.beginPath();
-    ctx.ellipse(2, 14, 18, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(3, 11, 16, 8, 0, 0, Math.PI * 2);
     ctx.fill();
     if (isLocal) {
-      ctx.strokeStyle = "rgba(152, 255, 224, .52)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(152, 255, 224, .43)";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(0, 1, 22 + Math.sin(elapsed * 3) * 1.2, 0, Math.PI * 2);
+      ctx.arc(0, 1, 22 + Math.sin(elapsed * 2.6) * 1, 0, Math.PI * 2);
       ctx.stroke();
     }
     if (!player.alive) {
       ctx.globalAlpha = .45;
       ctx.rotate(-.72);
     }
-    ctx.strokeStyle = "#533c34";
-    ctx.lineWidth = 4.5;
+    ctx.rotate(visual.facing);
+    ctx.strokeStyle = "#293945";
+    ctx.lineWidth = 4;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-5, 6);
-    ctx.lineTo(-8, 14);
-    ctx.moveTo(5, 6);
-    ctx.lineTo(8, 14);
+    ctx.moveTo(-5, 5);
+    ctx.lineTo(-6 + stride * 3, 12);
+    ctx.moveTo(5, 5);
+    ctx.lineTo(6 - stride * 3, 12);
     ctx.stroke();
-    ctx.fillStyle = player.color;
+    ctx.fillStyle = "#d8edf0";
     ctx.beginPath();
-    ctx.ellipse(0, 1, 11, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(-6 + stride * 3, 12, 3.5, 2.2, -.12, 0, Math.PI * 2);
+    ctx.ellipse(6 - stride * 3, 12, 3.5, 2.2, .12, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#f3c9a1";
+
+    ctx.fillStyle = "#73523d";
     ctx.beginPath();
-    ctx.arc(0, -13, 8, 0, Math.PI * 2);
+    ctx.roundRect(7, -2, 7, 11, 3);
     ctx.fill();
-    ctx.fillStyle = "#4c382d";
+    ctx.fillStyle = "#5b4636";
     ctx.beginPath();
-    ctx.arc(0, -16, 8, Math.PI, Math.PI * 2);
-    ctx.quadraticCurveTo(5, -20, 8, -13);
-    ctx.lineTo(-8, -13);
+    ctx.roundRect(-5, -1, 10, 13, 3);
+    ctx.fill();
+
+    const jacket = ctx.createLinearGradient(-9, -5, 10, 8);
+    jacket.addColorStop(0, player.color);
+    jacket.addColorStop(.55, player.color);
+    jacket.addColorStop(1, "#397c88");
+    ctx.fillStyle = jacket;
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 10, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(238, 250, 241, .67)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -7);
+    ctx.lineTo(0, 8);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#34434a";
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    ctx.moveTo(-8, -3);
+    ctx.lineTo(-12 + stride * 2, 3);
+    ctx.moveTo(8, -3);
+    ctx.lineTo(12 - stride * 2, 3);
+    ctx.stroke();
+    ctx.fillStyle = "#f0c5a0";
+    ctx.beginPath();
+    ctx.arc(-12 + stride * 2, 3, 2.4, 0, Math.PI * 2);
+    ctx.arc(12 - stride * 2, 3, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f0c5a0";
+    ctx.beginPath();
+    ctx.arc(0, -12, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#3e342e";
+    ctx.beginPath();
+    ctx.arc(0, -14, 7.8, Math.PI, Math.PI * 2);
+    ctx.quadraticCurveTo(8, -16, 6.5, -9);
+    ctx.quadraticCurveTo(2, -12, 0, -11);
+    ctx.quadraticCurveTo(-5, -10, -7, -8);
+    ctx.quadraticCurveTo(-9, -17, 0, -14);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.58)";
-    ctx.lineWidth = 1.1;
+    ctx.fillStyle = "rgba(255, 248, 224, .82)";
     ctx.beginPath();
-    ctx.moveTo(-4, -2);
-    ctx.lineTo(4, -2);
-    ctx.stroke();
+    ctx.ellipse(-3, -13, 2.2, 4.3, -.35, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
     const nameWidth = Math.max(50, player.name.length * 6 + 17);
-    roundRect(ctx, player.x - nameWidth / 2, player.y - 44, nameWidth, 18, 7);
+    roundRect(ctx, visual.x - nameWidth / 2, visual.y - 42, nameWidth, 18, 7);
     ctx.fillStyle = isLocal ? "rgba(9, 47, 53, .9)" : "rgba(8, 32, 46, .82)";
     ctx.fill();
     ctx.strokeStyle = isLocal ? "rgba(122, 234, 200, .42)" : "rgba(218, 241, 249, .15)";
@@ -582,7 +668,10 @@ function drawPlayers() {
     ctx.font = "600 9px 'DM Sans', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(player.name, player.x, player.y - 35);
+    ctx.fillText(player.name, visual.x, visual.y - 33);
+  }
+  for (const playerKey of renderedPlayers.keys()) {
+    if (!visiblePlayers.has(playerKey)) renderedPlayers.delete(playerKey);
   }
 }
 
@@ -608,6 +697,7 @@ function drawMoveDestination() {
 function draw(now) {
   const delta = Math.min((now - lastFrame) / 1000, .05);
   lastFrame = now || performance.now();
+  frameDelta = delta;
   elapsed += delta;
   updateMovement();
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);

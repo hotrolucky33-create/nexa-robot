@@ -72,6 +72,10 @@ button { color: inherit; }
 .room-status { display: flex; align-items: center; gap: 9px; color: #a9bdca; font-size: 9px; letter-spacing: .8px; }
 .room-divider { height: 14px; border-left: 1px solid rgba(214, 235, 248, .2); }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #69e2af; box-shadow: 0 0 10px rgba(105, 226, 175, .58); }
+.panel-toggles { display: flex; align-items: center; gap: 6px; }
+.panel-toggle { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid rgba(198, 226, 242, .13); border-radius: 8px; color: #a9bdca; background: rgba(8, 29, 47, .55); font-size: 8px; font-weight: 700; letter-spacing: .55px; cursor: pointer; transition: background .18s, border-color .18s, color .18s; }
+.panel-toggle:hover, .panel-toggle[aria-expanded="true"] { border-color: rgba(114, 224, 193, .38); color: #d7fff1; background: rgba(29, 91, 82, .58); }
+.panel-toggle > span:first-child { color: #72e0c1; font-size: 13px; }
 
 .panel {
   border: 1px solid var(--glass-border);
@@ -81,6 +85,9 @@ button { color: inherit; }
   backdrop-filter: blur(15px);
 }
 .survival-panel, .right-stack { position: absolute; z-index: 2; top: 91px; }
+.survival-panel:not(.is-open), .right-stack:not(.is-open) { display: none; }
+.survival-panel.is-open { display: block; }
+.right-stack.is-open { display: grid; }
 .survival-panel { left: 24px; width: 264px; padding: 16px 16px 13px; }
 .panel-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; color: #c3d3de; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; }
 .heading-mark { color: #72e0c1; font-size: 14px; }
@@ -220,6 +227,9 @@ button { color: inherit; }
   .brand-copy small { font-size: 7px; }
   .topbar-center { display: none; }
   .room-status { gap: 6px; font-size: 7px; }
+  .panel-toggles { gap: 4px; }
+  .panel-toggle { width: 30px; height: 30px; justify-content: center; padding: 0; font-size: 0; }
+  .panel-toggle > span:first-child { font-size: 14px; }
   .survival-panel { top: auto; bottom: 82px; left: 9px; width: calc(50% - 14px); padding: 10px 10px 9px; }
   .survival-panel .panel-heading { margin-bottom: 9px; }
   .survival-panel .panel-divider { margin: 9px 0 8px; }

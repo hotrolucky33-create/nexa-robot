@@ -26,9 +26,13 @@
           <span><strong>Trời quang</strong><small>Ngày 01 · 09:42</small></span>
         </div>
         <div class="room-status"><span class="live-dot"></span><span id="room-count">ĐANG TẠO PHÒNG</span><span class="room-divider"></span><span id="connection-label">KẾT NỐI...</span></div>
+        <div class="panel-toggles" aria-label="Bảng thông tin">
+          <button class="panel-toggle" type="button" data-panel="character" aria-controls="character-panel" aria-expanded="false" title="Hiện bảng nhân vật"><span aria-hidden="true">♙</span><span class="panel-toggle-label">NHÂN VẬT</span></button>
+          <button class="panel-toggle" type="button" data-panel="mission" aria-controls="mission-panel" aria-expanded="false" title="Hiện bảng nhiệm vụ"><span aria-hidden="true">✦</span><span class="panel-toggle-label">NHIỆM VỤ</span></button>
+        </div>
       </header>
 
-      <section class="survival-panel panel">
+      <section class="survival-panel panel" id="character-panel">
         <div class="panel-heading"><span class="heading-mark">◈</span><span>TÌNH TRẠNG</span><span class="heading-line"></span></div>
         <div class="stat-row"><span class="stat-icon heart">♥</span><span class="stat-name">Sức khỏe</span><strong class="stat-value" id="health-value">100%</strong></div>
         <div class="stat-track"><span class="stat-fill health-fill" id="health-fill"></span></div>
@@ -51,7 +55,7 @@
         <div class="player-list" id="player-list"></div>
       </section>
 
-      <aside class="right-stack">
+      <aside class="right-stack" id="mission-panel">
         <div class="objective-card panel">
           <div class="objective-top"><span class="objective-icon">✧</span><span>MỤC TIÊU</span><span class="objective-step">01 / 03</span></div>
           <strong>Sống sót giữa đại dương</strong>

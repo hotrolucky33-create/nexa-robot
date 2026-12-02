@@ -353,7 +353,7 @@ setInterval(() => {
     item.wobble += delta;
   }
 
-  if (loot.length < 12 + structures.nets * 2 && Math.random() < delta * (0.32 + structures.nets * 0.16)) {
+  if (loot.length < 24 + structures.nets * 3 && Math.random() < delta * (0.24 + structures.nets * 0.16)) {
     randomResource();
     changed = true;
   }
