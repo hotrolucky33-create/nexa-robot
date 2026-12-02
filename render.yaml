@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: dao-song-con
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/state
+    domains:
+      - nexarobot.cloud
+    envVars:
+      - key: NODE_ENV
+        value: production

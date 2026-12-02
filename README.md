@@ -1,17 +1,35 @@
-# Verified Engineering Marketplace
+# Đảo Sống Còn
 
-An auditable marketplace for engineering packages. The MVP turns a structured product specification into deterministic engineering evidence and only publishes versions whose required checks all pass.
+Game sinh tồn nhiều người chơi chạy trên trình duyệt. Người chơi cùng chia sẻ một chiếc bè, kéo vật liệu từ biển, chế tạo công trình và giữ sức khỏe bằng cách ăn uống.
 
-## Run
+## Chạy game
 
-```powershell
-npm install
-npm run self-test
+Cần Node.js 20 trở lên.
+
+```sh
 npm start
 ```
 
-Open `http://localhost:8787`.
+Mở [http://localhost:3000](http://localhost:3000). Để chơi cùng người khác qua Internet, triển khai ứng dụng trên một máy chủ Node.js có kết nối mạng công khai; máy chủ đọc cổng từ biến môi trường `PORT`.
 
-## Important safety boundary
+## Triển khai lên Render
 
-This is an engineering workflow MVP, not a certification authority. A verified package is not a guarantee that a design is safe for industrial use. Real CAD kernels, domain solvers, material certificates, and qualified human review are required before deployment.
+Blueprint [`render.yaml`](./render.yaml) tạo máy chủ Node.js tại Singapore trên gói Free và gắn domain `nexarobot.cloud`.
+
+1. Đẩy dự án lên GitHub.
+2. Trong [Render Dashboard](https://dashboard.render.com), chọn **New → Blueprint**, kết nối repository và xác nhận blueprint.
+3. Chờ dịch vụ triển khai xong. Render sẽ cấp một domain `*.onrender.com` và thêm `nexarobot.cloud` vào dịch vụ.
+4. Trong phần DNS của nhà cung cấp domain, chuyển domain gốc sang Render: xóa các bản ghi `A` và `AAAA` cũ đang trỏ tới GitHub Pages; thêm bản ghi `A` cho `@` trỏ tới `216.24.57.1`. Không xóa các bản ghi email `MX` hoặc các bản ghi `TXT` khác. Nếu DNS đã có cơ chế proxy/CNAME flattening, làm theo giá trị mà Render hiển thị trong **Custom Domains**.
+5. Xóa bản ghi `AAAA` của domain gốc, sau đó nhấn **Verify** trong Render. Render tự cấp chứng chỉ HTTPS khi DNS đã cập nhật.
+
+Gói Free có thể tạm ngừng dịch vụ khi không có hoạt động, nên lần truy cập đầu tiên sau thời gian nhàn rỗi có thể cần chờ máy chủ khởi động. Trạng thái phòng và tiến trình chơi được lưu trong bộ nhớ của máy chủ và sẽ được đặt lại khi dịch vụ khởi động lại.
+
+## Điều khiển
+
+- **Nhấp vào vị trí trên bè:** nhân vật tự di chuyển đến đó.
+- **Q** hoặc nút **Thu thập**: kéo vật liệu trôi gần nhất trong tầm móc.
+- **E** hoặc nút **Ăn dừa**: ăn dừa để hồi no.
+- **R** hoặc nút **Uống nước**: uống nước cá nhân hoặc nước dự trữ trên bè.
+- **Chế tạo:** dùng gỗ, lá cọ và kim loại để dựng máy lọc nước hoặc thả lưới hứng.
+
+Máy chủ đồng bộ người chơi và tài nguyên trong phòng bằng sự kiện thời gian thực; tối đa 24 người chơi mỗi phòng.
