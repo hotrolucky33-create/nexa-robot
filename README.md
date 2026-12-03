@@ -7,6 +7,7 @@ Game sinh tồn nhiều người chơi chạy trên trình duyệt. Người ch�
 Cần Node.js 20 trở lên.
 
 ```sh
+npm install
 npm start
 ```
 
@@ -34,6 +35,7 @@ Gói Free có thể tạm ngừng dịch vụ khi không có hoạt động, nê
 - **Chế tạo:** dùng gỗ, lá cọ và kim loại để dựng máy lọc nước hoặc thả lưới hứng.
 - **Nâng cấp bè:** bè có tối đa 3 cấp; cấp 2 cần 12 gỗ và 4 lá cọ, cấp 3 cần 22 gỗ và 6 kim loại. Bè lớn hơn mở rộng khu vực di chuyển cho cả phòng.
 - **Nhân vật / Nhiệm vụ** trên thanh trên cùng: mở hoặc ẩn bảng trạng thái, túi đồ và chế tạo.
+- Nhân vật thám hiểm được dựng bằng mô hình 3D stylized với kính bảo hộ, áo sinh tồn và ba lô; Three.js được phục vụ cục bộ, không tải model ngoài.
 - Góc nhìn thứ nhất hiển thị boong bè theo phối cảnh, cánh tay cầm móc, đảo xa và mặt nước có sóng/ánh sáng động; các vật phẩm xuất hiện ngẫu nhiên trên biển.
 - Khi chạy ở môi trường phát triển, trang game tự tải lại khi lưu tệp giao diện; phiên người chơi được giữ để xem thay đổi ngay.
 

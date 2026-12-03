@@ -40,6 +40,21 @@ const cameraModeLabels = {
   "third-person": "GÓC NHÌN THỨ BA",
   overhead: "GÓC NHÌN TỪ TRÊN"
 };
+let avatarRenderer = null;
+
+import("./character3d.js")
+  .then(({ createCharacterRenderer }) => {
+    avatarRenderer = createCharacterRenderer();
+  })
+  .catch((error) => console.error("Không thể tải nhân vật 3D:", error));
+
+function drawCharacter3d(player, visual, x, y, spriteWidth, spriteHeight, backView = false) {
+  if (!avatarRenderer) return false;
+  const sprite = avatarRenderer.getSprite(player, visual, elapsed, backView);
+  if (!sprite) return false;
+  ctx.drawImage(sprite, x - spriteWidth / 2, y - spriteHeight / 2, spriteWidth, spriteHeight);
+  return true;
+}
 
 function resize() {
   pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -1013,6 +1028,7 @@ function drawPlayers() {
     ctx.rotate(visual.facing);
     ctx.rotate(lean);
 
+    if (!avatarRenderer) {
     const jacket = ctx.createLinearGradient(-11, -7, 11, 8);
     jacket.addColorStop(0, "#e5f7df");
     jacket.addColorStop(.19, player.color || "#56b69d");
@@ -1175,6 +1191,7 @@ function drawPlayers() {
     ctx.moveTo(-1.5, -10.7);
     ctx.quadraticCurveTo(0, -9.8, 1.5, -10.7);
     ctx.stroke();
+    }
 
     ctx.restore();
     const nameWidth = Math.max(50, player.name.length * 6 + 17);
@@ -1637,6 +1654,7 @@ function drawFirstPersonSurvivors(camera) {
     const size = Math.max(4, Math.min(35, point.perspective * 31));
     ctx.save();
     ctx.translate(point.x, point.y);
+    if (!drawCharacter3d(player, visual, 0, 0, size * .72, size * 1.2)) {
     ctx.fillStyle = player.color || "#56b69d";
     ctx.beginPath();
     ctx.ellipse(0, size * .3, size * .22, size * .36, 0, 0, Math.PI * 2);
@@ -1645,6 +1663,7 @@ function drawFirstPersonSurvivors(camera) {
     ctx.beginPath();
     ctx.arc(0, -size * .18, size * .17, 0, Math.PI * 2);
     ctx.fill();
+    }
     if (size > 9) {
       ctx.fillStyle = "rgba(8, 32, 46, .74)";
       roundRect(ctx, -size, -size * .78, size * 2, size * .38, size * .12);
@@ -1673,6 +1692,19 @@ function drawThirdPersonSelf(camera) {
   ctx.beginPath();
   ctx.ellipse(0, size * .72, size * .38, size * .12, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  if (drawCharacter3d(player, visual, 0, size * .12, size * .9, size * 1.12, true)) {
+    ctx.fillStyle = "rgba(7, 32, 45, .84)";
+    roundRect(ctx, -size * .75, -size * .99, size * 1.5, size * .3, size * .1);
+    ctx.fill();
+    ctx.fillStyle = "#eff8ff";
+    ctx.font = `600 ${Math.max(8, size * .2)}px 'DM Sans', sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(player.name, 0, -size * .84);
+    ctx.restore();
+    return;
+  }
 
   ctx.strokeStyle = "#34464d";
   ctx.lineWidth = Math.max(2, size * .1);
@@ -1907,6 +1939,37 @@ function drawOverhead() {
   updateCameraPlayers();
   drawOcean();
   drawWorld();
+  drawOverheadAvatars();
+}
+
+function drawOverheadAvatars() {
+  if (!state || !avatarRenderer) return;
+  const zoom = scale * cameraZoom;
+  const yaw = cameraYaw || 0;
+  const cosine = Math.cos(yaw);
+  const sine = Math.sin(yaw);
+
+  for (const player of state.players) {
+    const visual = renderedPlayers.get(player.id);
+    if (!visual) continue;
+    const worldX = visual.x - center.x;
+    const worldY = visual.y - center.y;
+    const screenX = width / 2 + (worldX * cosine + worldY * sine) * zoom;
+    const bob = Math.sin((visual.gait || 0) * 2) * (visual.movement > .08 ? 1.3 : .65) +
+      Math.sin(elapsed * 2.1 + player.x * .01) * .45;
+    const screenY = height / 2 + (-worldX * sine + worldY * cosine) * zoom + bob * zoom;
+    const sprite = avatarRenderer.getSprite(player, visual, elapsed);
+
+    ctx.save();
+    ctx.translate(screenX, screenY);
+    ctx.rotate(visual.facing - yaw);
+    if (!player.alive) {
+      ctx.globalAlpha = .45;
+      ctx.rotate(-.72);
+    }
+    ctx.drawImage(sprite, -23 * zoom, -33 * zoom, 46 * zoom, 62 * zoom);
+    ctx.restore();
+  }
 }
 
 function drawMoveDestination() {
@@ -1934,6 +1997,7 @@ function draw(now) {
   frameDelta = delta;
   elapsed += delta;
   updateMovement();
+  if (avatarRenderer && state) avatarRenderer.retainPlayers(state.players);
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   if (cameraMode === "overhead") drawOverhead();
   else drawFirstPerson();

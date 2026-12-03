@@ -5,7 +5,9 @@ import { extname, resolve, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "public");
+const projectRoot = resolve(fileURLToPath(new URL(".", import.meta.url)));
+const root = resolve(projectRoot, "public");
+const threeBuildRoot = resolve(projectRoot, "node_modules/three/build");
 const port = Number(process.env.PORT) || 3000;
 const raft = { x: 1100, y: 700, width: 720, height: 420, level: 1 };
 const players = new Map();
@@ -323,11 +325,22 @@ const server = createServer(async (request, response) => {
     return sendJson(response, 405, { error: "Phương thức không được hỗ trợ." });
   }
 
-  const relativePath = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
-  const filePath = resolve(root, `.${relativePath}`);
-  if (filePath !== root && !filePath.startsWith(`${root}${sep}`)) {
-    response.writeHead(403);
-    return response.end("Forbidden");
+  const requestedPath = decodeURIComponent(url.pathname);
+  let filePath;
+  if (requestedPath.startsWith("/vendor/three/")) {
+    const fileName = requestedPath.slice("/vendor/three/".length);
+    if (!["three.module.js", "three.core.js"].includes(fileName)) {
+      response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      return response.end("Không tìm thấy trang.");
+    }
+    filePath = resolve(threeBuildRoot, fileName);
+  } else {
+    const relativePath = requestedPath === "/" ? "/index.html" : requestedPath;
+    filePath = resolve(root, `.${relativePath}`);
+    if (filePath !== root && !filePath.startsWith(`${root}${sep}`)) {
+      response.writeHead(403);
+      return response.end("Forbidden");
+    }
   }
 
   try {
