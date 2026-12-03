@@ -37,7 +37,16 @@ function createModel(scene) {
   const pants = new THREE.MeshStandardMaterial({ color: "#253c4c", roughness: .86 });
   const skin = new THREE.MeshStandardMaterial({ color: "#d99b73", roughness: .76 });
   const hair = new THREE.MeshStandardMaterial({ color: "#263039", roughness: .82 });
-  const leather = new THREE.MeshStandardMaterial({ color: "#35464b", roughness: .9 });
+  const leather = new THREE.MeshStandardMaterial({ color: "#493c31", roughness: .86 });
+  const straw = new THREE.MeshStandardMaterial({ color: "#d4ad63", roughness: .82 });
+  const eyeWhite = new THREE.MeshStandardMaterial({ color: "#f5eee0", roughness: .36 });
+  const eyeDark = new THREE.MeshStandardMaterial({ color: "#27353a", roughness: .4 });
+  const waterGlow = new THREE.MeshBasicMaterial({
+    color: "#79f0db",
+    transparent: true,
+    opacity: .76,
+    depthWrite: false
+  });
   const orange = new THREE.MeshStandardMaterial({
     color: "#f29b62",
     roughness: .48,
@@ -48,14 +57,8 @@ function createModel(scene) {
     roughness: .38,
     metalness: .42
   });
-  const goggleGlass = new THREE.MeshPhysicalMaterial({
-    color: "#173b4c",
-    roughness: .18,
-    metalness: .32,
-    clearcoat: 1
-  });
   const bootMaterial = new THREE.MeshStandardMaterial({ color: "#172d39", roughness: .9 });
-  const buckleMaterial = new THREE.MeshStandardMaterial({ color: "#a9c8bd", metalness: .55, roughness: .3 });
+  const waterParticles = [];
 
   const torso = addMesh(
     avatar,
@@ -76,6 +79,8 @@ function createModel(scene) {
   addMesh(backpack, new THREE.BoxGeometry(.49, .15, .3), orange, [0, .2, .02]);
   addMesh(backpack, new THREE.CapsuleGeometry(.25, .16, 4, 10), pants, [0, .48, -.01], [1, .8, 1]);
   addMesh(backpack, new THREE.BoxGeometry(.3, .2, .06), brass, [0, -.2, .17]);
+  addMesh(backpack, new THREE.CylinderGeometry(.13, .13, .42, 12), jacketTrim, [-.38, -.08, -.02]);
+  addMesh(backpack, new THREE.CylinderGeometry(.14, .14, .06, 12), brass, [-.38, .16, -.02]);
   for (const side of [-1, 1]) {
     addMesh(backpack, new THREE.BoxGeometry(.12, .26, .2), jacketTrim, [side * .34, -.13, 0]);
     addMesh(
@@ -112,24 +117,39 @@ function createModel(scene) {
 
   addMesh(avatar, new THREE.SphereGeometry(.34, 24, 18), skin, [0, 2.37, .02], [1, 1.08, .88]);
   addMesh(avatar, new THREE.SphereGeometry(.32, 20, 14), hair, [0, 2.52, -.035], [1, .64, .9]);
-  addMesh(
-    avatar,
-    new THREE.SphereGeometry(.37, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2),
-    jacketTrim,
-    [0, 2.62, .02],
-    [1.04, .75, .94]
-  );
-  addMesh(avatar, new THREE.CylinderGeometry(.4, .39, .07, 24), orange, [0, 2.57, .025], [1, 1, .92]);
-  addMesh(avatar, new THREE.SphereGeometry(.055, 12, 10), skin, [0, 2.31, .31], [1, .8, .8]);
+  addMesh(avatar, new THREE.CylinderGeometry(.41, .38, .075, 24), straw, [0, 2.65, .025]);
+  addMesh(avatar, new THREE.CylinderGeometry(.24, .26, .12, 20), straw, [0, 2.72, .025]);
+  addMesh(avatar, new THREE.ConeGeometry(.23, .36, 20), straw, [0, 2.94, .025]);
+  addMesh(avatar, new THREE.CylinderGeometry(.26, .26, .045, 20), orange, [0, 2.77, .025]);
   for (const side of [-1, 1]) {
-    addMesh(avatar, new THREE.TorusGeometry(.095, .022, 8, 18), brass, [side * .13, 2.39, .306]);
-    addMesh(avatar, new THREE.CircleGeometry(.071, 16), goggleGlass, [side * .13, 2.39, .31]);
-    addMesh(avatar, new THREE.SphereGeometry(.025, 10, 8), jacketTrim, [side * .13 - .025, 2.42, .333]);
+    addMesh(avatar, new THREE.SphereGeometry(.033, 10, 8), eyeWhite, [side * .115, 2.38, .311], [1, .85, .7]);
+    addMesh(avatar, new THREE.SphereGeometry(.017, 8, 6), eyeDark, [side * .115, 2.38, .332]);
   }
-  addSegment(avatar, new THREE.Vector3(-.04, 2.39, .3), new THREE.Vector3(.04, 2.39, .3), .018, brass);
+  addMesh(avatar, new THREE.SphereGeometry(.035, 10, 8), skin, [0, 2.31, .315], [.8, .8, .8]);
+  for (const side of [-1, 1]) {
+    addMesh(avatar, new THREE.CapsuleGeometry(.018, .06, 3, 6), hair, [side * .115, 2.435, .305])
+      .rotation.z = side * -.15;
+  }
+  addSegment(avatar, new THREE.Vector3(-.045, 2.28, .3), new THREE.Vector3(.045, 2.28, .3), .012, leather);
   addMesh(avatar, new THREE.TorusGeometry(.155, .045, 8, 24), orange, [0, 1.98, 0], [1, .55, .8]);
   addMesh(avatar, new THREE.BoxGeometry(.13, .27, .06), orange, [.13, 1.78, .27], [1, 1, .5])
     .rotation.z = -.16;
+  addMesh(avatar, new THREE.BoxGeometry(.19, .23, .08), straw, [-.28, 1.18, .24]);
+  addMesh(avatar, new THREE.BoxGeometry(.13, .06, .04), brass, [-.28, 1.08, .29]);
+
+  const waterRing = addMesh(avatar, new THREE.TorusGeometry(.49, .018, 6, 40), waterGlow, [0, .075, 0]);
+  waterRing.rotation.x = Math.PI / 2;
+  const innerWaterRing = addMesh(avatar, new THREE.TorusGeometry(.37, .01, 6, 36), waterGlow, [0, .08, 0]);
+  innerWaterRing.rotation.x = Math.PI / 2;
+  for (let index = 0; index < 7; index += 1) {
+    const particle = addMesh(
+      avatar,
+      new THREE.SphereGeometry(index % 3 === 0 ? .038 : .025, 10, 8),
+      waterGlow,
+      [0, 0, 0]
+    );
+    waterParticles.push(particle);
+  }
 
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(.48, 28),
@@ -146,7 +166,10 @@ function createModel(scene) {
     identityAccent,
     torso,
     arms,
-    legs
+    legs,
+    waterRing,
+    innerWaterRing,
+    waterParticles
   };
 }
 
@@ -220,6 +243,17 @@ export function createCharacterRenderer() {
       model.arms[1].rotation.x = -stride;
       model.legs[0].rotation.x = -stride;
       model.legs[1].rotation.x = stride;
+      model.waterRing.rotation.y = time * .45;
+      model.innerWaterRing.rotation.y = -time * .62;
+      model.waterParticles.forEach((particle, index) => {
+        const angle = time * 1.15 + index * Math.PI * 2 / model.waterParticles.length;
+        const radius = .47 + (index % 2) * .12;
+        particle.position.set(
+          Math.cos(angle) * radius,
+          .22 + (index % 4) * .58 + Math.sin(time * 2 + index) * .035,
+          Math.sin(angle) * .2
+        );
+      });
 
       renderer.render(scene, camera);
       const context = spriteContext(sprite);
