@@ -13,7 +13,7 @@
   </head>
   <body>
     <main class="game-shell">
-      <canvas id="ocean" aria-label="Đại dương và bè sinh tồn"></canvas>
+      <canvas id="ocean" aria-label="Góc nhìn thứ nhất giữa đại dương và bè sinh tồn"></canvas>
       <div class="ocean-vignette" aria-hidden="true"></div>
 
       <header class="topbar">
@@ -31,6 +31,15 @@
           <button class="panel-toggle" type="button" data-panel="mission" aria-controls="mission-panel" aria-expanded="false" title="Hiện bảng nhiệm vụ"><span aria-hidden="true">✦</span><span class="panel-toggle-label">NHIỆM VỤ</span></button>
         </div>
       </header>
+
+      <div class="camera-controls">
+        <button class="camera-button" id="camera-button" type="button" aria-label="Đổi góc nhìn; hiện tại góc nhìn thứ nhất" title="GÓC NHÌN THỨ NHẤT · nhấp để đổi góc">
+          <span class="camera-icon" aria-hidden="true">◉</span>
+          <span class="camera-mode-label">GÓC NHÌN THỨ NHẤT</span>
+          <span class="camera-caret" aria-hidden="true">⌄</span>
+        </button>
+        <span class="camera-hint">KÉO CHUỘT ĐỂ XOAY · CUỘN ĐỂ THU PHÓNG</span>
+      </div>
 
       <section class="survival-panel panel" id="character-panel">
         <div class="panel-heading"><span class="heading-mark">◈</span><span>TÌNH TRẠNG</span><span class="heading-line"></span></div>
@@ -75,12 +84,17 @@
             <span class="recipe-copy"><strong>Lưới hứng</strong><small>Gỗ 4 · Lá 3 · Kim loại 1</small></span>
             <span class="recipe-arrow">↗</span>
           </button>
+          <button class="recipe raft-recipe" id="upgrade-raft" data-item="raft" aria-label="Nâng cấp bè gỗ">
+            <span class="recipe-icon raft-icon">▤</span>
+            <span class="recipe-copy"><strong>Nâng bè · Cấp 2</strong><small>Gỗ 12 · Lá 4</small></span>
+            <span class="recipe-arrow">↗</span>
+          </button>
           <div class="structure-status" id="structure-status">Chưa có công trình trên bè</div>
         </div>
         <div class="hint-card panel"><span class="hint-bulb">✦</span><p><strong>Mẹo sinh tồn</strong><br>Đừng để thanh khát cạn — sức khỏe sẽ giảm nhanh đấy!</p></div>
       </aside>
 
-      <div class="world-label"><span class="world-label-dot"></span><span>BIỂN SAN HÔ · THÁI BÌNH DƯƠNG</span><span class="world-coords">18° 24′ N · 147° 38′ W</span></div>
+      <div class="world-label"><span class="world-label-dot"></span><span>GÓC NHÌN THỨ NHẤT · BIỂN SAN HÔ</span><span class="world-coords">18° 24′ N · 147° 38′ W</span></div>
       <div class="center-toast" id="toast" role="status" aria-live="polite"></div>
 
       <footer class="bottom-hud">

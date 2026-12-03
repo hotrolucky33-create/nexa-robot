@@ -26,12 +26,15 @@ Gói Free có thể tạm ngừng dịch vụ khi không có hoạt động, nê
 
 ## Điều khiển
 
-- **Nhấp vào vị trí trên bè:** nhân vật tự di chuyển đến đó.
+- **Nhấp vào vị trí trên bè:** nhân vật tự di chuyển đến đó; kéo chuột để xoay góc nhìn.
+- **Nút Góc nhìn:** chuyển qua góc nhìn thứ nhất, thứ ba và từ trên; cuộn chuột để thu phóng.
 - **Q** hoặc nút **Thu thập**: kéo vật liệu trôi gần nhất trong tầm móc.
 - **E** hoặc nút **Ăn dừa**: ăn dừa để hồi no.
 - **R** hoặc nút **Uống nước**: uống nước cá nhân hoặc nước dự trữ trên bè.
 - **Chế tạo:** dùng gỗ, lá cọ và kim loại để dựng máy lọc nước hoặc thả lưới hứng.
+- **Nâng cấp bè:** bè có tối đa 3 cấp; cấp 2 cần 12 gỗ và 4 lá cọ, cấp 3 cần 22 gỗ và 6 kim loại. Bè lớn hơn mở rộng khu vực di chuyển cho cả phòng.
 - **Nhân vật / Nhiệm vụ** trên thanh trên cùng: mở hoặc ẩn bảng trạng thái, túi đồ và chế tạo.
-- Nguyên liệu xuất hiện ngẫu nhiên trên biển; sóng, vật phẩm và chuyển động nhân vật được làm mượt theo thời gian.
+- Góc nhìn thứ nhất hiển thị boong bè theo phối cảnh, cánh tay cầm móc, đảo xa và mặt nước có sóng/ánh sáng động; các vật phẩm xuất hiện ngẫu nhiên trên biển.
+- Khi chạy ở môi trường phát triển, trang game tự tải lại khi lưu tệp giao diện; phiên người chơi được giữ để xem thay đổi ngay.
 
 Máy chủ đồng bộ người chơi và tài nguyên trong phòng bằng sự kiện thời gian thực; tối đa 24 người chơi mỗi phòng.

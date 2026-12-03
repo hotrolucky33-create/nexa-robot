@@ -1,4 +1,4 @@
-import { createReadStream } from "node:fs";
+import { createReadStream, watch } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
@@ -7,13 +7,18 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "public");
 const port = Number(process.env.PORT) || 3000;
-const raft = { x: 1100, y: 700, width: 720, height: 420 };
+const raft = { x: 1100, y: 700, width: 720, height: 420, level: 1 };
 const players = new Map();
 const loot = [];
 const clients = new Set();
+const reloadClients = new Set();
 const stock = { water: 0 };
 const structures = { purifier: false, nets: 0 };
 const resourceTypes = ["wood", "wood", "leaves", "leaves", "scrap", "coconut", "water"];
+const raftUpgradeCosts = {
+  2: { wood: 12, leaves: 4 },
+  3: { wood: 22, scrap: 6 }
+};
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -107,6 +112,13 @@ function addInventory(player, type, amount = 1) {
   player.inventory[type] = (player.inventory[type] || 0) + amount;
 }
 
+function raftBounds() {
+  return {
+    x: raft.width / 2 - 90,
+    y: raft.height / 2 - 70
+  };
+}
+
 function handleAction(player, action) {
   if (!player.alive && action.type !== "respawn") {
     return { error: "Bạn đã kiệt sức. Hãy hồi sinh để tiếp tục." };
@@ -126,9 +138,10 @@ function handleAction(player, action) {
     const x = Number(action.x);
     const y = Number(action.y);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return { error: "Vị trí di chuyển không hợp lệ." };
+    const bounds = raftBounds();
     player.destination = {
-      x: Math.max(raft.x - 270, Math.min(raft.x + 270, x)),
-      y: Math.max(raft.y - 140, Math.min(raft.y + 140, y))
+      x: Math.max(raft.x - bounds.x, Math.min(raft.x + bounds.x, x)),
+      y: Math.max(raft.y - bounds.y, Math.min(raft.y + bounds.y, y))
     };
     player.input = { x: 0, y: 0 };
     return { ok: true };
@@ -171,6 +184,19 @@ function handleAction(player, action) {
       purifier: { wood: 5, leaves: 4, scrap: 3 },
       net: { wood: 4, leaves: 3, scrap: 1 }
     };
+    if (action.item === "raft") {
+      const nextLevel = raft.level + 1;
+      const recipe = raftUpgradeCosts[nextLevel];
+      if (!recipe) return { error: "Bè gỗ đã đạt cấp tối đa." };
+      if (Object.entries(recipe).some(([resource, amount]) => player.inventory[resource] < amount)) {
+        return { error: "Chưa đủ nguyên liệu để nâng cấp bè." };
+      }
+      for (const [resource, amount] of Object.entries(recipe)) player.inventory[resource] -= amount;
+      raft.level = nextLevel;
+      raft.width = 720 + (nextLevel - 1) * 180;
+      raft.height = 420 + (nextLevel - 1) * 100;
+      return { ok: true, message: `Bè gỗ đã được nâng lên cấp ${nextLevel}. Khu vực di chuyển đã mở rộng!` };
+    }
     const recipe = recipes[action.item];
     if (!recipe) return { error: "Công thức chế tạo không tồn tại." };
     if (action.item === "purifier" && structures.purifier) {
@@ -214,6 +240,20 @@ const server = createServer(async (request, response) => {
 
   if (url.pathname === "/api/state" && request.method === "GET") {
     return sendJson(response, 200, snapshot());
+  }
+
+  if (url.pathname === "/api/reload" && request.method === "GET") {
+    if (process.env.NODE_ENV === "production") return sendJson(response, 404, { error: "Không tìm thấy trang." });
+    response.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no"
+    });
+    response.write("event: ready\ndata: connected\n\n");
+    reloadClients.add(response);
+    request.on("close", () => reloadClients.delete(response));
+    return;
   }
 
   if (url.pathname === "/api/events" && request.method === "GET") {
@@ -334,8 +374,9 @@ setInterval(() => {
         player.y += dy / distance * step;
       }
     } else {
-      player.x = Math.max(raft.x - 270, Math.min(raft.x + 270, player.x + player.input.x * 170 * delta));
-      player.y = Math.max(raft.y - 140, Math.min(raft.y + 140, player.y + player.input.y * 170 * delta));
+      const bounds = raftBounds();
+      player.x = Math.max(raft.x - bounds.x, Math.min(raft.x + bounds.x, player.x + player.input.x * 170 * delta));
+      player.y = Math.max(raft.y - bounds.y, Math.min(raft.y + bounds.y, player.y + player.input.y * 170 * delta));
     }
     player.hunger = Math.max(0, player.hunger - 0.11 * delta);
     player.thirst = Math.max(0, player.thirst - 0.17 * delta);
@@ -372,6 +413,18 @@ setInterval(() => {
     broadcast();
   }
 }, 50);
+
+if (process.env.NODE_ENV !== "production") {
+  let reloadTimer;
+  const fileWatcher = watch(root, (eventType, filename) => {
+    if (!filename || !/\.(html|css|js)$/i.test(String(filename))) return;
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(() => {
+      for (const response of reloadClients) response.write("event: reload\ndata: changed\n\n");
+    }, 140);
+  });
+  fileWatcher.on("error", (error) => console.error("Không thể theo dõi tệp để tự tải lại:", error));
+}
 
 server.listen(port, "0.0.0.0", () => {
   console.log(`Đảo Sống Còn đang chạy tại http://localhost:${port}`);

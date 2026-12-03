@@ -26,7 +26,7 @@ button { color: inherit; }
 
 .game-shell, #ocean, .ocean-vignette { position: fixed; inset: 0; width: 100%; height: 100%; }
 .game-shell { overflow: hidden; background: #0a3551; }
-#ocean { display: block; cursor: crosshair; }
+#ocean { display: block; cursor: crosshair; touch-action: none; }
 .ocean-vignette {
   z-index: 1;
   pointer-events: none;
@@ -76,6 +76,12 @@ button { color: inherit; }
 .panel-toggle { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid rgba(198, 226, 242, .13); border-radius: 8px; color: #a9bdca; background: rgba(8, 29, 47, .55); font-size: 8px; font-weight: 700; letter-spacing: .55px; cursor: pointer; transition: background .18s, border-color .18s, color .18s; }
 .panel-toggle:hover, .panel-toggle[aria-expanded="true"] { border-color: rgba(114, 224, 193, .38); color: #d7fff1; background: rgba(29, 91, 82, .58); }
 .panel-toggle > span:first-child { color: #72e0c1; font-size: 13px; }
+.camera-controls { position: absolute; z-index: 3; top: 84px; left: 50%; display: grid; justify-items: center; gap: 5px; transform: translateX(-50%); pointer-events: none; }
+.camera-button { min-height: 34px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid rgba(175, 229, 222, .27); border-radius: 10px; color: #e4fff5; background: rgba(6, 32, 47, .72); box-shadow: 0 8px 26px rgba(2, 20, 32, .2), inset 0 1px rgba(255,255,255,.07); backdrop-filter: blur(12px); font-size: 8px; font-weight: 700; letter-spacing: .9px; cursor: pointer; pointer-events: auto; transition: background .18s, border-color .18s, transform .18s; }
+.camera-button:hover { transform: translateY(-1px); border-color: rgba(135, 242, 211, .65); background: rgba(14, 63, 70, .88); }
+.camera-icon { color: #8be6cf; font-size: 14px; }
+.camera-caret { color: #8daeb6; font-size: 13px; }
+.camera-hint { color: rgba(227, 247, 241, .56); font-size: 7px; letter-spacing: .75px; text-shadow: 0 1px 5px rgba(4, 25, 38, .8); }
 
 .panel {
   border: 1px solid var(--glass-border);
@@ -139,6 +145,9 @@ button { color: inherit; }
 .recipe-icon { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 10px; font-size: 21px; }
 .purifier-icon { color: #7dddc1; background: rgba(88, 195, 164, .13); }
 .net-icon { color: #e8bb7e; background: rgba(196, 146, 81, .13); }
+.raft-icon { color: #e8c17e; background: linear-gradient(145deg, rgba(197, 149, 83, .2), rgba(108, 157, 125, .16)); }
+.raft-recipe { border-color: rgba(223, 186, 112, .11); background: rgba(181, 133, 69, .045); }
+.raft-recipe:hover:not(:disabled) { border-color: rgba(232, 193, 126, .34); background: rgba(181, 133, 69, .11); }
 .recipe-copy { flex: 1; }
 .recipe-copy strong, .recipe-copy small { display: block; }
 .recipe-copy strong { color: #e4eff5; font-size: 10px; font-weight: 600; }
@@ -226,6 +235,9 @@ button { color: inherit; }
   .brand-copy strong { font-size: 10px; }
   .brand-copy small { font-size: 7px; }
   .topbar-center { display: none; }
+  .camera-controls { top: 64px; }
+  .camera-button { min-height: 30px; gap: 6px; padding: 0 9px; font-size: 7px; }
+  .camera-hint { font-size: 6px; }
   .room-status { gap: 6px; font-size: 7px; }
   .panel-toggles { gap: 4px; }
   .panel-toggle { width: 30px; height: 30px; justify-content: center; padding: 0; font-size: 0; }
