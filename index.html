@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071c32">
+    <meta name="description" content="Cùng bạn bè sinh tồn giữa đại dương trong Đảo Sống Còn.">
+    <title>Đảo Sống Còn — Sinh tồn giữa đại dương</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="ocean" aria-label="Đại dương và bè sinh tồn"></canvas>
+      <div class="ocean-vignette" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Đảo Sống Còn">
+          <span class="brand-mark"><span>✦</span></span>
+          <span class="brand-copy"><strong>ĐẢO SỐNG CÒN</strong><small>CUỘC PHIÊU LƯU ĐẠI DƯƠNG</small></span>
+        </a>
+        <div class="topbar-center">
+          <span class="weather-icon">☀</span>
+          <span><strong>Trời quang</strong><small>Ngày 01 · 09:42</small></span>
+        </div>
+        <div class="room-status"><span class="live-dot"></span><span id="room-count">ĐANG TẠO PHÒNG</span><span class="room-divider"></span><span id="connection-label">KẾT NỐI...</span></div>
+        <div class="panel-toggles" aria-label="Bảng thông tin">
+          <button class="panel-toggle" type="button" data-panel="character" aria-controls="character-panel" aria-expanded="false" title="Hiện bảng nhân vật"><span aria-hidden="true">♙</span><span class="panel-toggle-label">NHÂN VẬT</span></button>
+          <button class="panel-toggle" type="button" data-panel="mission" aria-controls="mission-panel" aria-expanded="false" title="Hiện bảng nhiệm vụ"><span aria-hidden="true">✦</span><span class="panel-toggle-label">NHIỆM VỤ</span></button>
+        </div>
+      </header>
+
+      <section class="survival-panel panel" id="character-panel">
+        <div class="panel-heading"><span class="heading-mark">◈</span><span>TÌNH TRẠNG</span><span class="heading-line"></span></div>
+        <div class="stat-row"><span class="stat-icon heart">♥</span><span class="stat-name">Sức khỏe</span><strong class="stat-value" id="health-value">100%</strong></div>
+        <div class="stat-track"><span class="stat-fill health-fill" id="health-fill"></span></div>
+        <div class="stat-row"><span class="stat-icon food">⌁</span><span class="stat-name">No bụng</span><strong class="stat-value" id="hunger-value">100%</strong></div>
+        <div class="stat-track"><span class="stat-fill hunger-fill" id="hunger-fill"></span></div>
+        <div class="stat-row"><span class="stat-icon water">◒</span><span class="stat-name">Khát nước</span><strong class="stat-value" id="thirst-value">100%</strong></div>
+        <div class="stat-track"><span class="stat-fill thirst-fill" id="thirst-fill"></span></div>
+        <div class="panel-divider"></div>
+        <div class="mini-heading">TÚI ĐỒ</div>
+        <div class="inventory-grid">
+          <div class="inventory-item"><span class="item-symbol wood">▰</span><span>Gỗ</span><strong id="inv-wood">0</strong></div>
+          <div class="inventory-item"><span class="item-symbol leaves">❋</span><span>Lá cọ</span><strong id="inv-leaves">0</strong></div>
+          <div class="inventory-item"><span class="item-symbol scrap">⬡</span><span>Kim loại</span><strong id="inv-scrap">0</strong></div>
+          <div class="inventory-item"><span class="item-symbol coconut">●</span><span>Dừa</span><strong id="inv-coconut">0</strong></div>
+          <div class="inventory-item"><span class="item-symbol water-item">◉</span><span>Nước</span><strong id="inv-water">0</strong></div>
+          <div class="inventory-item"><span class="item-symbol stock">♧</span><span>Trên bè</span><strong id="inv-stock">0</strong></div>
+        </div>
+        <div class="panel-divider"></div>
+        <div class="mini-heading">NGƯỜI SỐNG SÓT <span class="survivor-count" id="survivor-count">0</span></div>
+        <div class="player-list" id="player-list"></div>
+      </section>
+
+      <aside class="right-stack" id="mission-panel">
+        <div class="objective-card panel">
+          <div class="objective-top"><span class="objective-icon">✧</span><span>MỤC TIÊU</span><span class="objective-step">01 / 03</span></div>
+          <strong>Sống sót giữa đại dương</strong>
+          <p>Thu thập vật liệu trôi dạt, chế tạo máy lọc và cùng đồng đội bám trụ.</p>
+          <div class="objective-progress"><span></span></div>
+          <small id="objective-text">Thu thập vật liệu để chế tạo máy lọc nước</small>
+        </div>
+        <div class="craft-card panel">
+          <div class="panel-heading"><span class="heading-mark">⚒</span><span>CHẾ TẠO</span><span class="heading-line"></span></div>
+          <button class="recipe" id="craft-purifier" data-item="purifier">
+            <span class="recipe-icon purifier-icon">⌁</span>
+            <span class="recipe-copy"><strong>Máy lọc nước</strong><small>Gỗ 5 · Lá 4 · Kim loại 3</small></span>
+            <span class="recipe-arrow">↗</span>
+          </button>
+          <button class="recipe" id="craft-net" data-item="net">
+            <span class="recipe-icon net-icon">⌘</span>
+            <span class="recipe-copy"><strong>Lưới hứng</strong><small>Gỗ 4 · Lá 3 · Kim loại 1</small></span>
+            <span class="recipe-arrow">↗</span>
+          </button>
+          <div class="structure-status" id="structure-status">Chưa có công trình trên bè</div>
+        </div>
+        <div class="hint-card panel"><span class="hint-bulb">✦</span><p><strong>Mẹo sinh tồn</strong><br>Đừng để thanh khát cạn — sức khỏe sẽ giảm nhanh đấy!</p></div>
+      </aside>
+
+      <div class="world-label"><span class="world-label-dot"></span><span>BIỂN SAN HÔ · THÁI BÌNH DƯƠNG</span><span class="world-coords">18° 24′ N · 147° 38′ W</span></div>
+      <div class="center-toast" id="toast" role="status" aria-live="polite"></div>
+
+      <footer class="bottom-hud">
+        <div class="controls-hint">
+          <span class="mouse-cap">↖</span><span class="hint-label">NHẤP CHUỘT ĐỂ DI CHUYỂN</span>
+          <span class="key-cap action-key">Q</span><span class="hint-label">QUĂNG MÓC</span>
+          <span class="key-cap action-key">E</span><span class="hint-label">ĂN DỪA</span>
+          <span class="key-cap action-key">R</span><span class="hint-label">UỐNG NƯỚC</span>
+        </div>
+        <div class="action-buttons">
+          <button class="quick-button" id="eat-button"><span class="quick-icon coconut-quick">●</span><span>Ăn dừa</span><kbd>E</kbd></button>
+          <button class="quick-button" id="drink-button"><span class="quick-icon water-quick">◉</span><span>Uống nước</span><kbd>R</kbd></button>
+          <button class="hook-button" id="hook-button"><span class="hook-glyph">↗</span><span>THU THẬP</span><kbd>Q</kbd></button>
+        </div>
+      </footer>
+    </main>
+
+    <section class="join-screen" id="join-screen">
+      <div class="join-backdrop"></div>
+      <div class="join-card">
+        <div class="join-logo"><span>✦</span></div>
+        <div class="eyebrow"><span></span> MỘT CUỘC PHIÊU LƯU ĐẠI DƯƠNG <span></span></div>
+        <h1>ĐẢO SỐNG CÒN</h1>
+        <p class="join-subtitle">Biển rộng mênh mông. Một chiếc bè nhỏ.<br>Sinh tồn sẽ dễ dàng hơn khi có đồng đội.</p>
+        <label for="player-name">TÊN NHÀ THÁM HIỂM</label>
+        <input id="player-name" maxlength="18" autocomplete="nickname" placeholder="Ví dụ: Hải Âu..." value="">
+        <button class="start-button" id="start-button"><span>BẮT ĐẦU HÀNH TRÌNH</span><b>→</b></button>
+        <div class="join-foot"><span class="live-dot"></span> PHÒNG CÔNG KHAI <span class="join-separator">·</span> TỐI ĐA 24 NGƯỜI CHƠI</div>
+        <div class="join-error" id="join-error"></div>
+      </div>
+      <div class="join-bottom">SÓNG YÊN · BIỂN LẶNG <span>—</span> CHƯA CHẮC LÀ BÌNH YÊN</div>
+    </section>
+
+    <section class="death-screen" id="death-screen" hidden>
+      <div class="death-card">
+        <span class="death-icon">⌁</span>
+        <span class="eyebrow">BIỂN CẢ KHÔNG THA THỨ</span>
+        <h2>Bạn đã kiệt sức</h2>
+        <p>Hãy nhớ uống nước và ăn uống đầy đủ trong chuyến đi tiếp theo.</p>
+        <button class="start-button" id="respawn-button"><span>TRỞ LẠI CUỘC CHƠI</span><b>↻</b></button>
+      </div>
+    </section>
+    <script type="module" src="/game.js"></script>
+  </body>
+</html>
